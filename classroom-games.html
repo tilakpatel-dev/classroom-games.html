@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Classes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {
+  margin: 0;
+  font-family: Roboto, Arial, sans-serif;
+  background: #f1f3f4;
+}
+.topbar {
+  background: #1a73e8;
+  color: white;
+  padding: 14px;
+  font-size: 20px;
+}
+.container {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0,0,0,.2);
+  cursor: pointer;
+}
+.card-header {
+  padding: 16px;
+  background: #1a73e8;
+  color: white;
+}
+.card-body {
+  padding: 12px;
+  color: #555;
+}
+.game {
+  display: none;
+  padding: 20px;
+}
+canvas {
+  background: black;
+  display: block;
+  margin: auto;
+}
+button {
+  padding: 10px;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">☰ Classes</div>
+
+<div class="container" id="menu">
+  <div class="card" onclick="openGame('snake')">
+    <div class="card-header">Snake</div>
+    <div class="card-body">Classic unblocked snake</div>
+  </div>
+  <div class="card" onclick="openGame('pong')">
+    <div class="card-header">Pong</div>
+    <div class="card-body">Old-school pong</div>
+  </div>
+  <div class="card" onclick="openGame('clicker')">
+    <div class="card-header">Clicker</div>
+    <div class="card-body">Simple click game</div>
+  </div>
+</div>
+
+<!-- Snake -->
+<div class="game" id="snake">
+  <h2>Snake</h2>
+  <canvas id="snakeCanvas" width="300" height="300"></canvas>
+  <button onclick="back()">Back</button>
+</div>
+
+<!-- Pong -->
+<div class="game" id="pong">
+  <h2>Pong</h2>
+  <canvas id="pongCanvas" width="400" height="300"></canvas>
+  <button onclick="back()">Back</button>
+</div>
+
+<!-- Clicker -->
+<div class="game" id="clicker">
+  <h2>Clicker</h2>
+  <p>Score: <span id="score">0</span></p>
+  <button onclick="score++ ; document.getElementById('score').innerText=score">
+    Click me
+  </button>
+  <br><br>
+  <button onclick="back()">Back</button>
+</div>
+
+<script>
+let score = 0;
+
+function openGame(id) {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById(id).style.display = "block";
+}
+
+function back() {
+  document.querySelectorAll(".game").forEach(g => g.style.display = "none");
+  document.getElementById("menu").style.display = "grid";
+}
+
+/* SNAKE */
+const sc = document.getElementById("snakeCanvas");
+const sctx = sc.getContext("2d");
+let snake = [{x:150,y:150}];
+let dx = 10, dy = 0;
+let food = {x:100,y:100};
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="ArrowUp"){dx=0;dy=-10}
+  if(e.key==="ArrowDown"){dx=0;dy=10}
+  if(e.key==="ArrowLeft"){dx=-10;dy=0}
+  if(e.key==="ArrowRight"){dx=10;dy=0}
+});
+
+function snakeGame(){
+  sctx.clearRect(0,0,300,300);
+  let head = {x:snake[0].x+dx,y:snake[0].y+dy};
+  snake.unshift(head);
+  if(head.x===food.x && head.y===food.y){
+    food={x:Math.random()*29|0*10,y:Math.random()*29|0*10};
+  } else snake.pop();
+  sctx.fillStyle="red";
+  sctx.fillRect(food.x,food.y,10,10);
+  sctx.fillStyle="lime";
+  snake.forEach(p=>sctx.fillRect(p.x,p.y,10,10));
+}
+setInterval(snakeGame,100);
+
+/* PONG */
+const pc = document.getElementById("pongCanvas");
+const pctx = pc.getContext("2d");
+let py=120, bx=200, by=150, vx=3, vy=3;
+
+pc.addEventListener("mousemove", e=>{
+  py = e.offsetY - 30;
+});
+
+function pongGame(){
+  pctx.clearRect(0,0,400,300);
+  pctx.fillRect(10,py,10,60);
+  bx+=vx; by+=vy;
+  if(by<0||by>300)vy*=-1;
+  if(bx<20&&by>py&&by<py+60)vx*=-1;
+  if(bx>400||bx<0){bx=200;by=150}
+  pctx.fillRect(bx,by,10,10);
+}
+setInterval(pongGame,16);
+</script>
+
+</body>
+</html>
